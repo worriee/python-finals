@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="mpb-shell">
+  <header class="mpb-header">
+    <h1>MPB</h1>
+    <span>Mini Photobooth</span>
+  </header>
+
+  <main class="mpb-grid">
+    <section class="mpb-panel">
+      <h2>1 &middot; Camera</h2>
+      <div id="camera-wrap" class="mpb-camera">
+        <div id="camera"></div>
+      </div>
+
+      <div id="filter-chips" class="mpb-chips" aria-label="Photo filter"></div>
+
+      <div class="mpb-row">
+        <button id="fullscreen-camera" class="mpb-btn" type="button">Fullscreen</button>
+        <button id="mirror" class="mpb-btn" type="button">Mirror</button>
+        <button id="snap" class="mpb-btn mpb-snap" type="button">SNAP</button>
+      </div>
+    </section>
+
+    <section class="mpb-panel mpb-panel-editor">
+      <h2>3 &middot; Template &amp; Size</h2>
+      <div id="template-chips" class="mpb-chips" aria-label="Template"></div>
+
+      <div class="mpb-meta">
+        <span>Orientation <strong id="template-orientation"></strong></span>
+        <span>Size <strong id="template-size"></strong></span>
+      </div>
+
+      <div class="mpb-editor-grid">
+        <div class="mpb-editor-col">
+          <div class="mpb-edit-head">
+            <strong>Edit photo</strong>
+            <span id="edit-empty" class="mpb-muted">Select a photo in section 2.</span>
+          </div>
+          <img id="edit-image" alt="Selected photo" hidden>
+          <div id="edit-filters" class="mpb-chips" aria-label="Edit filter"></div>
+        </div>
+
+        <div class="mpb-preview-wrap">
+          <canvas id="preview" title="Click to view fullscreen"></canvas>
+        </div>
+      </div>
+
+      <ul id="edited-list" class="mpb-edited-list"></ul>
+
+      <div class="mpb-actions">
+        <button id="save" class="mpb-btn mpb-primary" type="button">Save</button>
+        <button id="generate-qr" class="mpb-btn" type="button">Generate QR</button>
+      </div>
+    </section>
+
+    <section class="mpb-panel">
+      <h2>2 &middot; Captured Photos</h2>
+      <p id="photo-count" class="mpb-muted">0 / 4</p>
+      <ul id="photo-list" class="mpb-photos"></ul>
+      <p id="photo-empty" class="mpb-empty">No photos yet. Press SNAP to start.</p>
+    </section>
+
+    <section class="mpb-panel">
+      <h2>4 &middot; QR Share</h2>
+      <div class="mpb-qr">
+        <p id="qr-empty" class="mpb-empty">Generate a QR code from section 3.</p>
+        <div id="qr"></div>
+        <p id="qr-code-text" class="mpb-link"></p>
+        <p id="share-link" class="mpb-link"></p>
+        <div class="mpb-code-row">
+          <input id="code-input" type="text" placeholder="Enter code, e.g. MPB-AB12CD" autocomplete="off">
+          <button id="load-code" class="mpb-btn" type="button">Open</button>
+        </div>
+        <button id="download-qr" class="mpb-btn" type="button" hidden>Download PNG</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="viewer" class="mpb-viewer">
+  <img id="viewer-image" alt="Photo preview">
+  <form method="dialog">
+    <button class="mpb-btn" type="submit">Close</button>
+  </form>
+</dialog>
+
+<script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
+<script>window.MPB_TEMPLATES = {{ templates | tojson }};</script>
+<script src="{{ url_for('static', filename='js/booth.js') }}"></script>
+{% endblock %}

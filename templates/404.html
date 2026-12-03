@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Not found — MPB{% endblock %}
+
+{% block body %}
+<div class="mpb-share">
+  <header class="mpb-header">
+    <h1>MPB</h1>
+    <span>Not found</span>
+  </header>
+  <p class="mpb-empty">That photobooth strip does not exist or was removed.</p>
+  <a class="mpb-btn mpb-primary" href="{{ url_for('index') }}">Back to the booth</a>
+</div>
+{% endblock %}

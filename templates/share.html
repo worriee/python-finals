@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Your photobooth strip — MPB{% endblock %}
+
+{% block body %}
+<div class="mpb-share">
+  <header class="mpb-header">
+    <h1>MPB</h1>
+    <span>Your strip is ready</span>
+  </header>
+
+  <img class="mpb-share-image" src="{{ image_url }}" alt="Photobooth strip">
+
+  <div class="mpb-share-actions">
+    <a class="mpb-btn mpb-primary" href="{{ url_for('download', code=record['code']) }}">Download PNG</a>
+    <a class="mpb-btn" href="{{ url_for('index') }}">Take another</a>
+  </div>
+
+  <p class="mpb-muted">
+    Code: MPB-{{ record["code"] }} &middot; Template: {{ record["template"] }} &middot;
+    {{ record["orientation"] }} &middot; {{ record["size"] }}
+  </p>
+</div>
+{% endblock %}
