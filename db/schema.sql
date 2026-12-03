@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    template TEXT NOT NULL,
+    orientation TEXT NOT NULL,
+    size TEXT NOT NULL,
+    final_image TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

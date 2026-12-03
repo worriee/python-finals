@@ -7,7 +7,6 @@ instance/
 static/uploads/*
 __pycache__/
 *.pyc
-schema.sql
 requirements.txt
 tests/
 static/uploads/

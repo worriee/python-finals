@@ -1,4 +1,4 @@
-# IT-ELPYTHON 3Y-1S | MPB (Mini Photobooth)
+IT-ELPYTHON 3Y-1S | MPB (Mini Photobooth)
 
 *just like the usual photobooths you know.*
 

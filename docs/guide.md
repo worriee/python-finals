@@ -23,23 +23,7 @@ No other Python packages are used. API key/auth systems are intentionally absent
 
 ---
 
-## 2. Repository snapshot (`-context` / `-codebase`)
-
-| Item | Value |
-|---|---|
-| Branch | `main` |
-| HEAD | `17391f2 fix: minor ui fixes and session issues` |
-| Recent commits | `3bb8925 feat: added entire set of features`, `68635d1 initial commit` |
-| Upstream | none configured |
-| Tracked files | 13 |
-| Untracked | 3 (`docs/`, `static/assets/`, plus their contents) |
-| Working tree | modified: `app.py`, `db.py`, `static/css/app.css`, `static/js/booth.js`, `templates/base.html`, `templates/booth.html` |
-
-Gitignore currently excludes: `.commandcode`, `.opencode`, `AGENTS.md`, `opencode.json`, `.venv/`, `instance/`, `static/uploads/*`, `__pycache__/`, `*.pyc`, `schema.sql`, `requirements.txt`, `tests/`.
-
----
-
-## 3. Getting started
+## 2. Getting started
 
 ```bash
 cd /home/julry/repo/python-finals
@@ -60,13 +44,15 @@ Current suite: **9 tests**, all passing.
 
 ---
 
-## 4. Project structure
+## 3. Project structure
 
 ```
 python-finals/
 ├── app.py                  # Flask app, routes, TEMPLATES config, save logic
-├── db.py                   # sqlite3 connection + session read/write
-├── schema.sql              # sessions table
+├── db/
+│   ├── __init__.py         # package exports
+│   ├── db.py               # sqlite3 connection + session read/write
+│   └── schema.sql          # sessions table
 ├── requirements.txt        # Flask==3.1.3
 ├── README.md
 ├── AGENTS.md
@@ -101,7 +87,7 @@ python-finals/
 
 ---
 
-## 5. Routes and API
+## 4. Routes and API
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -141,9 +127,9 @@ Errors return `{ "error": "..." }` with `400`/`500`.
 
 ---
 
-## 6. Database
+## 5. Database
 
-`schema.sql`:
+`db/schema.sql`:
 
 ```sql
 CREATE TABLE IF NOT EXISTS sessions (
@@ -157,10 +143,10 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 ```
 
-`db.py`:
+`db/db.py`:
 
 - `connect()` sets `row_factory`, foreign keys, WAL mode.
-- `init_db()` executes `schema.sql`.
+- `init_db()` executes `db/schema.sql`.
 - `create_session()` inserts a saved strip.
 - `get_session()` looks up by code **case-insensitively** (`COLLATE NOCASE`).
 
@@ -168,7 +154,7 @@ The database is created on import at `instance/mpb.sqlite`.
 
 ---
 
-## 7. Frontend behavior (`static/js/booth.js`)
+## 6. Frontend behavior (`static/js/booth.js`)
 
 ### State
 
@@ -234,7 +220,7 @@ Persisted to `localStorage` under `mpb-state`; restored on load, including the Q
 
 ---
 
-## 8. Templates
+## 7. Templates
 
 | ID | Label | Layout | Default orientation | Size |
 |---|---|---|---|---|
@@ -252,7 +238,7 @@ Rendering:
 
 ---
 
-## 9. Size presets
+## 8. Size presets
 
 | ID | Label | Pixels | Default orientation |
 |---|---|---|---|
@@ -269,13 +255,13 @@ Selecting a size also sets its default orientation; orientation chips can then s
 
 ---
 
-## 10. Filters
+## 9. Filters
 
 `none`, `grayscale`, `sepia`, `warm`, `cool`, `vivid` — CSS filter values defined in `CSS_FILTERS`. The first three editor filters are common; the rest appear when section 3 is maximized. Section 1 shows all six capture filters.
 
 ---
 
-## 11. Design system
+## 10. Design system
 
 All colors, fonts, element rules, icons, and asset sizes are documented in [assets.md](./assets.md).
 
@@ -294,7 +280,7 @@ Font stack: `"Segoe UI", system-ui, -apple-system, sans-serif`. No webfont depen
 
 ---
 
-## 12. QR and sharing
+## 11. QR and sharing
 
 - Saved strip gets a 6-character uppercase code and is stored at `static/uploads/<CODE>.png`.
 - QR encodes text `MPB-<CODE>` — deliberately **not** a localhost URL, because another phone cannot reach `127.0.0.1`.
@@ -306,7 +292,7 @@ If serving to phones is required, run Flask on a LAN-reachable host and use that
 
 ---
 
-## 13. Tests
+## 12. Tests
 
 `tests/test_app.py` uses a temporary database and upload directory.
 
@@ -328,7 +314,7 @@ Run:
 
 ---
 
-## 14. Known limitations
+## 13. Known limitations
 
 - Maximum of 4 captures per session.
 - No authentication; anyone with the app URL can use the booth.
@@ -340,7 +326,7 @@ Run:
 
 ---
 
-## 15. Troubleshooting
+## 14. Troubleshooting
 
 | Symptom | Check |
 |---|---|
@@ -354,7 +340,7 @@ Run:
 
 ---
 
-## 16. Design and change rules
+## 15. Design and change rules
 
 - All colors come from CSS tokens in `:root`.
 - Remove an element together with its CSS, JS refs, and asset references.
