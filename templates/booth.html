@@ -3,8 +3,11 @@
 {% block body %}
 <div class="mpb-shell">
   <header class="mpb-header">
-    <h1>MPB</h1>
-    <span>Mini Photobooth</span>
+    <div class="mpb-brand">
+      <h1>MPB</h1>
+      <span>Mini Photobooth</span>
+    </div>
+    <button id="reset-mpb" class="mpb-btn mpb-reset" type="button">Reset MPB</button>
   </header>
 
   <main class="mpb-grid">
@@ -17,7 +20,6 @@
       <div id="filter-chips" class="mpb-chips" aria-label="Photo filter"></div>
 
       <div class="mpb-row">
-        <button id="fullscreen-camera" class="mpb-btn" type="button">Fullscreen</button>
         <button id="mirror" class="mpb-btn" type="button">Mirror</button>
         <button id="snap" class="mpb-btn mpb-snap" type="button">SNAP</button>
       </div>
@@ -25,10 +27,18 @@
 
     <section class="mpb-panel mpb-panel-editor">
       <h2>3 &middot; Template &amp; Size</h2>
+      <div id="orientation-chips" class="mpb-chips" aria-label="Orientation"></div>
       <div id="template-chips" class="mpb-chips" aria-label="Template"></div>
+      <div id="size-chips" class="mpb-chips" aria-label="Size"></div>
+      <div id="custom-size" class="mpb-custom-size" hidden>
+        <input id="custom-width" type="number" min="100" max="4000" value="640" aria-label="Width">
+        <span>&times;</span>
+        <input id="custom-height" type="number" min="100" max="4000" value="480" aria-label="Height">
+        <button id="apply-size" class="mpb-btn" type="button">Apply</button>
+      </div>
+      <p class="mpb-notice">Open fullscreen for more templates, sizes, and filters.</p>
 
       <div class="mpb-meta">
-        <span>Orientation <strong id="template-orientation"></strong></span>
         <span>Size <strong id="template-size"></strong></span>
       </div>
 
@@ -63,7 +73,7 @@
     </section>
 
     <section class="mpb-panel">
-      <h2>4 &middot; QR Share</h2>
+      <h2>4 &middot; Download</h2>
       <div class="mpb-qr">
         <p id="qr-empty" class="mpb-empty">Generate a QR code from section 3.</p>
         <div id="qr"></div>
@@ -87,6 +97,12 @@
 
 <script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
-<script>window.MPB_TEMPLATES = {{ templates | tojson }};</script>
+<script>
+window.MPB_TEMPLATES = {{ templates | tojson }};
+window.MPB_ASSETS = {
+  fullscreen: "{{ url_for('static', filename='assets/fullscreen.png') }}",
+  close: "{{ url_for('static', filename='assets/close.png') }}"
+};
+</script>
 <script src="{{ url_for('static', filename='js/booth.js') }}"></script>
 {% endblock %}

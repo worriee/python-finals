@@ -38,7 +38,7 @@ def get_session(database, code):
     conn = connect(database)
     try:
         return conn.execute(
-            "SELECT * FROM sessions WHERE code = ?", (code,)
+            "SELECT * FROM sessions WHERE code = ? COLLATE NOCASE", (code,)
         ).fetchone()
     finally:
         conn.close()

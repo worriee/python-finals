@@ -53,6 +53,16 @@ def save_session():
     if template is None:
         return jsonify(error="Unknown template."), 400
 
+    orientation = data.get("orientation", template["orientation"])
+    if orientation not in ("portrait", "landscape"):
+        return jsonify(error="Unknown orientation."), 400
+    size = template["size"]
+    if orientation != template["orientation"]:
+        size = " x ".join(reversed(size.replace(" in", "").split(" x "))) + " in"
+    requested_size = data.get("size")
+    if isinstance(requested_size, str) and len(requested_size) <= 24:
+        size = requested_size
+
     image = data.get("image")
     if not isinstance(image, str) or not image.startswith(DATA_URL_PREFIX):
         return jsonify(error="Expected a PNG data URL."), 400
@@ -81,8 +91,8 @@ def save_session():
             app.config["DATABASE"],
             code,
             template_id,
-            template["orientation"],
-            template["size"],
+            orientation,
+            size,
             filename,
         )
     except Exception:

@@ -2,6 +2,19 @@
 
 const MAX_PHOTOS = 4;
 const FILTERS = ["none", "grayscale", "sepia", "warm", "cool", "vivid"];
+const SIZES = [
+  { id: "original", label: "Original 640 x 480", width: 640, height: 480, orientation: "landscape" },
+  { id: "square", label: "Square 1080 x 1080", width: 1080, height: 1080, orientation: "landscape" },
+  { id: "portrait", label: "Portrait 1080 x 1350", width: 1080, height: 1350, orientation: "portrait" },
+  { id: "landscape", label: "Landscape 1080 x 566", width: 1080, height: 566, orientation: "landscape" },
+  { id: "story", label: "Story 1080 x 1920", width: 1080, height: 1920, orientation: "portrait" },
+  { id: "fb-post", label: "FB Post 1200 x 630", width: 1200, height: 630, orientation: "landscape" },
+  { id: "profile", label: "Profile 320 x 320", width: 320, height: 320, orientation: "landscape" },
+  { id: "custom", label: "Custom...", width: 640, height: 480, orientation: "landscape" },
+];
+const COMMON_TEMPLATES = ["classic-strip", "polaroid", "grid-2x2"];
+const COMMON_SIZES = ["original", "square", "story"];
+const COMMON_FILTERS = 3;
 const CSS_FILTERS = {
   none: "none",
   grayscale: "grayscale(1)",
@@ -16,6 +29,10 @@ const state = {
   editedIds: [],
   selectedId: null,
   templateId: Object.keys(window.MPB_TEMPLATES)[0],
+  orientation: "landscape",
+  sizeId: "original",
+  customWidth: 640,
+  customHeight: 480,
   filter: "none",
   editFilter: "none",
   mirror: false,
@@ -33,6 +50,10 @@ function save_state() {
       editedIds: state.editedIds,
       selectedId: state.selectedId,
       templateId: state.templateId,
+      orientation: state.orientation,
+      sizeId: state.sizeId,
+      customWidth: state.customWidth,
+      customHeight: state.customHeight,
       savedCode: state.savedCode,
     }));
   } catch (error) {
@@ -62,6 +83,18 @@ function load_state() {
   if (saved.templateId && window.MPB_TEMPLATES[saved.templateId]) {
     state.templateId = saved.templateId;
   }
+  if (saved.orientation === "portrait" || saved.orientation === "landscape") {
+    state.orientation = saved.orientation;
+  }
+  if (saved.sizeId && SIZES.some(function (size) { return size.id === saved.sizeId; })) {
+    state.sizeId = saved.sizeId;
+  }
+  if (typeof saved.customWidth === "number") {
+    state.customWidth = saved.customWidth;
+  }
+  if (typeof saved.customHeight === "number") {
+    state.customHeight = saved.customHeight;
+  }
   if (typeof saved.savedCode === "string") {
     state.savedCode = saved.savedCode;
   }
@@ -75,13 +108,18 @@ const cameraWrap = document.getElementById("camera-wrap");
 const cameraEl = document.getElementById("camera");
 const snapBtn = document.getElementById("snap");
 const filterChips = document.getElementById("filter-chips");
-const fullscreenCameraBtn = document.getElementById("fullscreen-camera");
 const mirrorBtn = document.getElementById("mirror");
 const photoList = document.getElementById("photo-list");
 const photoEmpty = document.getElementById("photo-empty");
 const photoCount = document.getElementById("photo-count");
 const templateChips = document.getElementById("template-chips");
-const orientationEl = document.getElementById("template-orientation");
+const orientationChips = document.getElementById("orientation-chips");
+const sizeChips = document.getElementById("size-chips");
+const customSize = document.getElementById("custom-size");
+const customWidth = document.getElementById("custom-width");
+const customHeight = document.getElementById("custom-height");
+const applySizeBtn = document.getElementById("apply-size");
+const resetBtn = document.getElementById("reset-mpb");
 const sizeEl = document.getElementById("template-size");
 const previewCanvas = document.getElementById("preview");
 const editImage = document.getElementById("edit-image");
@@ -103,8 +141,12 @@ function init() {
   load_state();
   render_filter_chips();
   render_template_chips();
+  render_orientation_chips();
+  render_size_chips();
   bind_events();
+  add_panel_controls();
   update_template_display();
+  apply_camera_filter();
   render_photos();
   render_editor();
   render_edited_list();
@@ -125,10 +167,9 @@ function init() {
 
 function bind_events() {
   snapBtn.addEventListener("click", capture_photo);
-  fullscreenCameraBtn.addEventListener("click", function () {
-    cameraWrap.requestFullscreen();
-  });
   mirrorBtn.addEventListener("click", toggle_mirror);
+  applySizeBtn.addEventListener("click", apply_custom_size);
+  resetBtn.addEventListener("click", reset_mpb);
   saveBtn.addEventListener("click", save_edit);
   generateQrBtn.addEventListener("click", generate_qr);
   downloadQrBtn.addEventListener("click", download_final_image);
@@ -142,10 +183,56 @@ function bind_events() {
   previewCanvas.addEventListener("click", show_preview_fullscreen);
 }
 
+function add_panel_controls() {
+  const fullIcon = '<img src="' + window.MPB_ASSETS.fullscreen + '" alt="">';
+
+  document.querySelectorAll(".mpb-panel").forEach(function (panel) {
+    const full = document.createElement("button");
+    full.type = "button";
+    full.className = "mpb-panel-btn mpb-panel-btn-right";
+    full.title = "Fullscreen section";
+    full.setAttribute("aria-label", "Fullscreen section");
+    full.innerHTML = fullIcon;
+    full.addEventListener("click", function () {
+      toggle_panel_maximize(panel);
+    });
+
+    panel.appendChild(full);
+  });
+}
+
+function toggle_panel_maximize(panel) {
+  const grid = panel.parentElement;
+  const panels = Array.prototype.filter.call(grid.children, function (child) {
+    return child.classList.contains("mpb-panel");
+  });
+  const wasMaximized = panel.classList.contains("is-maximized");
+
+  panels.forEach(function (item) {
+    item.classList.remove("is-maximized");
+    item.classList.remove("is-hidden");
+  });
+
+  if (wasMaximized) {
+    return;
+  }
+
+  panel.classList.add("is-maximized");
+  panels.forEach(function (item) {
+    if (item !== panel) {
+      item.classList.add("is-hidden");
+    }
+  });
+}
+
 function toggle_mirror() {
   state.mirror = !state.mirror;
   cameraWrap.classList.toggle("is-mirrored", state.mirror);
   mirrorBtn.classList.toggle("is-active", state.mirror);
+}
+
+function apply_camera_filter() {
+  cameraEl.style.filter = CSS_FILTERS[state.filter] || "none";
 }
 
 function render_filter_chips() {
@@ -161,6 +248,7 @@ function render_filter_chips() {
     button.addEventListener("click", function () {
       state.filter = name;
       render_filter_chips();
+      apply_camera_filter();
     });
     filterChips.appendChild(button);
   }
@@ -168,11 +256,15 @@ function render_filter_chips() {
 
 function render_edit_chips() {
   editFilters.innerHTML = "";
-  for (const name of FILTERS) {
+  for (let index = 0; index < FILTERS.length; index += 1) {
+    const name = FILTERS[index];
     const button = document.createElement("button");
     button.type = "button";
     button.className = "mpb-chip";
     button.textContent = name[0].toUpperCase() + name.slice(1);
+    if (index >= COMMON_FILTERS) {
+      button.classList.add("is-extra");
+    }
     if (state.editFilter === name) {
       button.classList.add("is-active");
     }
@@ -268,8 +360,11 @@ function render_edited_list() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "mpb-x";
-    remove.textContent = "×";
     remove.title = "Remove from preview";
+    const closeIcon = document.createElement("img");
+    closeIcon.src = window.MPB_ASSETS.close;
+    closeIcon.alt = "";
+    remove.appendChild(closeIcon);
     remove.addEventListener("click", function (event) {
       event.stopPropagation();
       remove_edited(photo.id);
@@ -296,6 +391,9 @@ function render_template_chips() {
     button.type = "button";
     button.className = "mpb-chip";
     button.textContent = template.label;
+    if (!COMMON_TEMPLATES.includes(id)) {
+      button.classList.add("is-extra");
+    }
     if (state.templateId === id) {
       button.classList.add("is-active");
     }
@@ -306,6 +404,81 @@ function render_template_chips() {
   }
 }
 
+function render_orientation_chips() {
+  orientationChips.innerHTML = "";
+  for (const name of ["landscape", "portrait"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mpb-chip";
+    button.textContent = name[0].toUpperCase() + name.slice(1);
+    if (state.orientation === name) {
+      button.classList.add("is-active");
+    }
+    button.addEventListener("click", function () {
+      state.orientation = name;
+      render_orientation_chips();
+      update_template_display();
+      render_preview();
+      save_state();
+    });
+    orientationChips.appendChild(button);
+  }
+}
+
+function render_size_chips() {
+  sizeChips.innerHTML = "";
+  for (const size of SIZES) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mpb-chip";
+    button.textContent = size.label;
+    if (!COMMON_SIZES.includes(size.id)) {
+      button.classList.add("is-extra");
+    }
+    if (state.sizeId === size.id) {
+      button.classList.add("is-active");
+    }
+    button.addEventListener("click", function () {
+      select_size(size.id);
+    });
+    sizeChips.appendChild(button);
+  }
+  sync_custom_size();
+}
+
+function sync_custom_size() {
+  customSize.hidden = state.sizeId !== "custom";
+  customWidth.value = state.customWidth;
+  customHeight.value = state.customHeight;
+}
+
+function select_size(id) {
+  state.sizeId = id;
+  const size = SIZES.find(function (item) {
+    return item.id === id;
+  });
+  if (size) {
+    state.orientation = size.orientation;
+  }
+  render_size_chips();
+  render_orientation_chips();
+  update_template_display();
+  render_preview();
+  save_state();
+}
+
+function apply_custom_size() {
+  const width = Math.min(4000, Math.max(100, Number(customWidth.value) || 0));
+  const height = Math.min(4000, Math.max(100, Number(customHeight.value) || 0));
+  state.customWidth = width;
+  state.customHeight = height;
+  customWidth.value = width;
+  customHeight.value = height;
+  update_template_display();
+  render_preview();
+  save_state();
+}
+
 function select_template(id) {
   state.templateId = id;
   render_template_chips();
@@ -314,12 +487,58 @@ function select_template(id) {
   save_state();
 }
 
+function swap_size(size) {
+  const match = String(size).match(/^(\d+)\s*x\s*(\d+)\s*in$/);
+  if (!match) {
+    return size;
+  }
+  return match[2] + " x " + match[1] + " in";
+}
+
+function effective_template() {
+  const base = window.MPB_TEMPLATES[state.templateId];
+  if (!base) {
+    return null;
+  }
+  const template = Object.assign({}, base);
+  template.orientation = state.orientation || base.orientation;
+
+  if (state.sizeId === "custom") {
+    template.width = state.customWidth;
+    template.height = state.customHeight;
+    template.size = state.customWidth + " x " + state.customHeight + " px";
+    return template;
+  }
+
+  const size = SIZES.find(function (item) {
+    return item.id === state.sizeId;
+  });
+  if (size) {
+    let width = size.width;
+    let height = size.height;
+    if (template.orientation === "portrait" && width > height) {
+      width = size.height;
+      height = size.width;
+    } else if (template.orientation === "landscape" && height > width) {
+      width = size.height;
+      height = size.width;
+    }
+    template.width = width;
+    template.height = height;
+    template.size = width + " x " + height + " px";
+  } else if (state.orientation && state.orientation !== base.orientation) {
+    template.width = base.height;
+    template.height = base.width;
+    template.size = swap_size(base.size);
+  }
+  return template;
+}
+
 function update_template_display() {
-  const template = window.MPB_TEMPLATES[state.templateId];
+  const template = effective_template();
   if (!template) {
     return;
   }
-  orientationEl.textContent = template.orientation;
   sizeEl.textContent = template.size;
 }
 
@@ -406,17 +625,7 @@ function render_photos() {
       delete_photo(photo.id);
     }));
 
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "mpb-x";
-    remove.textContent = "×";
-    remove.title = "Delete photo";
-    remove.addEventListener("click", function () {
-      delete_photo(photo.id);
-    });
-
     item.appendChild(actions);
-    item.appendChild(remove);
     photoList.appendChild(item);
   }
 
@@ -467,7 +676,7 @@ function update_action_buttons() {
 }
 
 async function render_preview() {
-  const template = window.MPB_TEMPLATES[state.templateId];
+  const template = effective_template();
   if (!template) {
     return;
   }
@@ -543,10 +752,11 @@ function draw_layout(ctx, template, images) {
 function draw_strip(ctx, template, images) {
   const margin = 24;
   const gap = 18;
-  const slotHeight = (template.height - margin * 2 - gap * 3) / 4;
+  const count = Math.max(images.length, 1);
+  const slotHeight = (template.height - margin * 2 - gap * (count - 1)) / count;
   const slotWidth = template.width - margin * 2;
 
-  for (let index = 0; index < template.slots; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const x = margin;
     const y = margin + index * (slotHeight + gap);
     draw_slot(ctx, images[index], x, y, slotWidth, slotHeight);
@@ -563,24 +773,29 @@ function draw_polaroid(ctx, template, images) {
 function draw_grid(ctx, template, images) {
   const margin = 24;
   const gap = 18;
-  const cell = (template.width - margin * 2 - gap) / 2;
+  const count = Math.max(images.length, 1);
+  const columns = count === 1 ? 1 : 2;
+  const rows = Math.ceil(count / columns);
+  const cellWidth = (template.width - margin * 2 - gap * (columns - 1)) / columns;
+  const cellHeight = (template.height - margin * 2 - gap * (rows - 1)) / rows;
 
-  for (let index = 0; index < template.slots; index += 1) {
-    const column = index % 2;
-    const row = Math.floor(index / 2);
-    const x = margin + column * (cell + gap);
-    const y = margin + row * (cell + gap);
-    draw_slot(ctx, images[index], x, y, cell, cell);
+  for (let index = 0; index < count; index += 1) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const x = margin + column * (cellWidth + gap);
+    const y = margin + row * (cellHeight + gap);
+    draw_slot(ctx, images[index], x, y, cellWidth, cellHeight);
   }
 }
 
 function draw_film(ctx, template, images) {
   const margin = 30;
   const gap = 16;
-  const slotWidth = (template.width - margin * 2 - gap * 3) / 4;
+  const count = Math.max(images.length, 1);
+  const slotWidth = (template.width - margin * 2 - gap * (count - 1)) / count;
   const slotHeight = template.height - margin * 2;
 
-  for (let index = 0; index < template.slots; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const x = margin + index * (slotWidth + gap);
     draw_slot(ctx, images[index], x, margin, slotWidth, slotHeight);
   }
@@ -595,7 +810,7 @@ function draw_slot(ctx, item, x, y, width, height) {
     ctx.font = "600 " + Math.round(width / 10) + "px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("SAMPLE", x + width / 2, y + height / 2);
+    ctx.fillText("PREVIEW", x + width / 2, y + height / 2);
     return;
   }
 
@@ -616,7 +831,7 @@ function draw_slot(ctx, item, x, y, width, height) {
 }
 
 async function compose_image() {
-  const template = window.MPB_TEMPLATES[state.templateId];
+  const template = effective_template();
   const canvas = document.createElement("canvas");
   canvas.width = template.width;
   canvas.height = template.height;
@@ -639,7 +854,12 @@ async function generate_qr() {
     const response = await fetch("/api/save", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ template: state.templateId, image: image }),
+      body: JSON.stringify({
+        template: state.templateId,
+        orientation: state.orientation,
+        size: effective_template().size,
+        image: image,
+      }),
     });
     const data = await response.json();
 
@@ -669,11 +889,7 @@ function show_qr(code, shareUrl) {
   });
 
   shareLink.innerHTML = "";
-  const link = document.createElement("a");
-  link.href = shareUrl;
-  link.target = "_blank";
-  link.textContent = "Open share page";
-  shareLink.appendChild(link);
+  shareLink.hidden = true;
 
   downloadQrBtn.hidden = false;
   save_state();
@@ -702,15 +918,72 @@ function show_viewer(src, filter) {
   viewer.showModal();
 }
 
-function load_code() {
+async function load_code() {
   let value = codeInput.value.trim().toUpperCase();
   if (value.startsWith("MPB-")) {
     value = value.slice(4);
   }
+
+  shareLink.innerHTML = "";
+  shareLink.hidden = true;
+
   if (!value) {
     return;
   }
-  window.location.href = "/s/" + encodeURIComponent(value);
+
+  const url = "/s/" + encodeURIComponent(value);
+  try {
+    const response = await fetch(url, { method: "HEAD" });
+    if (!response.ok) {
+      throw new Error("not found");
+    }
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.textContent = "Open share page";
+    shareLink.appendChild(link);
+    shareLink.hidden = false;
+  } catch (error) {
+    shareLink.textContent = "Code not found.";
+    shareLink.hidden = false;
+  }
+}
+
+function reset_mpb() {
+  localStorage.removeItem(STORAGE_KEY);
+
+  state.photos = [];
+  state.editedIds = [];
+  state.selectedId = null;
+  state.templateId = Object.keys(window.MPB_TEMPLATES)[0];
+  state.orientation = "landscape";
+  state.sizeId = "original";
+  state.filter = "none";
+  state.editFilter = "none";
+  state.mirror = false;
+  state.savedCode = null;
+  state.saving = false;
+
+  cameraWrap.classList.remove("is-mirrored");
+  mirrorBtn.classList.remove("is-active");
+
+  qrEl.innerHTML = "";
+  qrEmpty.hidden = false;
+  shareLink.innerHTML = "";
+  shareLink.hidden = true;
+  downloadQrBtn.hidden = true;
+  codeInput.value = "";
+
+  editImage.hidden = true;
+  editImage.removeAttribute("src");
+
+  apply_camera_filter();
+  render_filter_chips();
+  render_template_chips();
+  render_orientation_chips();
+  render_size_chips();
+  update_template_display();
+  refresh_views();
 }
 
 init();

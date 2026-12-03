@@ -1,15 +1,44 @@
 :root {
-  --ink: #1e1c19;
-  --muted: #7b7468;
-  --line: #ddd5c9;
-  --paper: #fffdf8;
-  --bg: #efe9df;
-  --accent: #d1493f;
-  --accent-dark: #b23a31;
+  --ink: #2d2c2a;
+  --ink-soft: #474543;
+  --muted: #746b63;
+  --line: #b9aa96;
+  --paper: #f2ede6;
+  --bg: #b9aa96;
+  --accent: #474543;
+  --accent-dark: #2d2c2a;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #b9aa96 #f2ede6;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2ede6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b9aa96;
+  border: 3px solid #f2ede6;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #746b63;
+}
+
+::-webkit-scrollbar-corner {
+  background: #f2ede6;
 }
 
 [hidden] {
@@ -31,9 +60,19 @@ body {
 
 .mpb-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   margin-bottom: 14px;
+}
+
+.mpb-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.mpb-reset {
+  margin-left: auto;
 }
 
 .mpb-header h1 {
@@ -50,6 +89,7 @@ body {
 }
 
 .mpb-grid {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -59,6 +99,7 @@ body {
 }
 
 .mpb-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -70,15 +111,63 @@ body {
   overflow: hidden;
 }
 
+.mpb-panel.is-maximized {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: auto;
+  height: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.mpb-panel.is-hidden {
+  visibility: hidden;
+}
+
+.mpb-panel-btn {
+  position: absolute;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mpb-panel-btn:hover {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+
+.mpb-panel-btn-right {
+  right: 8px;
+}
+
+.mpb-panel-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .mpb-panel-editor {
   overflow-y: auto;
 }
 
 .mpb-panel h2 {
   margin: 0;
+  padding: 0 26px;
   color: var(--muted);
   font-size: 12px;
   letter-spacing: 0.14em;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -86,7 +175,7 @@ body {
   position: relative;
   flex: 1;
   min-height: 0;
-  background: #111;
+  background: var(--ink);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -102,14 +191,6 @@ body {
   transform: scaleX(-1);
 }
 
-#camera-wrap:fullscreen {
-  background: #000;
-}
-
-#camera-wrap:fullscreen #camera video {
-  object-fit: contain;
-}
-
 .mpb-chips {
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +200,7 @@ body {
 .mpb-chip {
   padding: 5px 11px;
   color: var(--ink);
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 12px;
@@ -127,7 +208,7 @@ body {
 }
 
 .mpb-chip.is-active {
-  color: #fff;
+  color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
 }
@@ -140,7 +221,7 @@ body {
 .mpb-btn {
   padding: 8px 16px;
   color: var(--ink);
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 13px;
@@ -159,7 +240,7 @@ body {
 
 .mpb-primary,
 .mpb-snap {
-  color: #fff;
+  color: var(--paper);
   background: var(--accent);
   border-color: var(--accent);
   font-weight: 600;
@@ -209,7 +290,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: #111;
+  background: var(--ink);
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
@@ -234,8 +315,8 @@ body {
   top: 6px;
   left: 6px;
   padding: 2px 7px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.65);
+  color: var(--paper);
+  background: rgba(45, 44, 42, 0.85);
   border-radius: 999px;
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -248,7 +329,13 @@ body {
   flex-shrink: 0;
   gap: 4px;
   padding: 4px;
-  background: #1e1c19;
+  background: var(--ink-soft);
+}
+
+.mpb-x img {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
 }
 
 .mpb-x {
@@ -256,11 +343,14 @@ body {
   top: 4px;
   right: 4px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 22px;
   height: 22px;
   padding: 0;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.7);
+  color: var(--paper);
+  background: rgba(45, 44, 42, 0.85);
   border: none;
   border-radius: 50%;
   font-size: 15px;
@@ -275,12 +365,36 @@ body {
   font-size: 12px;
 }
 
+.mpb-notice {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.mpb-panel-editor .is-extra {
+  display: none;
+}
+
+.mpb-panel-editor.is-maximized .is-extra {
+  display: inline-block;
+}
+
+.mpb-panel-editor.is-maximized .mpb-notice {
+  display: none;
+}
+
+.mpb-panel-editor:not(.is-maximized) #custom-size {
+  display: none !important;
+}
+
 .mpb-editor-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: stretch;
   gap: 10px;
-  flex: 1;
-  min-height: 150px;
+  flex: 0 0 auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(45, 44, 42, 0.14);
 }
 
 .mpb-editor-col {
@@ -288,16 +402,27 @@ body {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  min-height: 0;
+  overflow: hidden;
+  padding-right: 10px;
+  border-right: 1px solid rgba(45, 44, 42, 0.14);
 }
 
 #edit-image {
   width: 100%;
-  min-height: 60px;
-  max-height: 140px;
+  height: auto;
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 3;
   object-fit: contain;
-  background: #111;
+  background: var(--ink);
   border-radius: 6px;
+}
+
+.mpb-editor-col .mpb-chips {
+  flex: 0 0 auto;
+}
+
+.mpb-preview-wrap {
+  min-height: 150px;
 }
 
 .mpb-edited-list {
@@ -306,7 +431,8 @@ body {
   flex: 0 0 auto;
   min-height: 56px;
   margin: 0;
-  padding: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid rgba(45, 44, 42, 0.14);
   overflow-x: auto;
   list-style: none;
 }
@@ -336,6 +462,8 @@ body {
   flex: 1;
   min-width: 0;
   padding: 7px 9px;
+  color: var(--ink);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 6px;
   font: inherit;
@@ -346,7 +474,7 @@ body {
   flex: 1;
   padding: 4px 2px;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(242, 237, 230, 0.94);
   border: none;
   border-radius: 4px;
   font-size: 11px;
@@ -354,7 +482,7 @@ body {
 }
 
 .mpb-mini:hover {
-  background: #fff;
+  background: var(--paper);
 }
 
 .mpb-meta {
@@ -362,6 +490,38 @@ body {
   justify-content: space-between;
   color: var(--muted);
   font-size: 12px;
+}
+
+.mpb-select {
+  width: 100%;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.mpb-custom-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mpb-custom-size input {
+  width: 72px;
+  padding: 5px 6px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.mpb-custom-size button {
+  padding: 5px 10px;
 }
 
 .mpb-meta strong {
@@ -381,7 +541,7 @@ body {
 #preview {
   max-width: 100%;
   max-height: 100%;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   cursor: zoom-in;
@@ -391,6 +551,8 @@ body {
   display: flex;
   justify-content: center;
   gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(45, 44, 42, 0.14);
 }
 
 .mpb-qr {
@@ -411,7 +573,7 @@ body {
   flex: 0 0 auto;
   max-width: 100%;
   padding: 8px;
-  background: #fff;
+  background: var(--paper);
   border-radius: 6px;
 }
 
@@ -434,7 +596,7 @@ body {
   max-width: 92vw;
   max-height: 92vh;
   padding: 14px;
-  background: #fff;
+  background: var(--paper);
   border: none;
   border-radius: 12px;
 }
@@ -470,7 +632,7 @@ body {
   max-width: 100%;
   max-height: 68vh;
   padding: 10px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 8px;
 }

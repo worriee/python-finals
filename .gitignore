@@ -10,3 +10,4 @@ __pycache__/
 schema.sql
 requirements.txt
 tests/
+static/uploads/
