@@ -24,6 +24,51 @@ const state = {
 };
 
 let nextPhotoId = 1;
+const STORAGE_KEY = "mpb-state";
+
+function save_state() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      photos: state.photos,
+      editedIds: state.editedIds,
+      selectedId: state.selectedId,
+      templateId: state.templateId,
+      savedCode: state.savedCode,
+    }));
+  } catch (error) {
+    console.warn("Could not save booth state.", error);
+  }
+}
+
+function load_state() {
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  } catch (error) {
+    saved = null;
+  }
+  if (!saved) {
+    return;
+  }
+  if (Array.isArray(saved.photos)) {
+    state.photos = saved.photos;
+  }
+  if (Array.isArray(saved.editedIds)) {
+    state.editedIds = saved.editedIds;
+  }
+  if (typeof saved.selectedId === "number") {
+    state.selectedId = saved.selectedId;
+  }
+  if (saved.templateId && window.MPB_TEMPLATES[saved.templateId]) {
+    state.templateId = saved.templateId;
+  }
+  if (typeof saved.savedCode === "string") {
+    state.savedCode = saved.savedCode;
+  }
+  nextPhotoId = state.photos.reduce(function (max, photo) {
+    return Math.max(max, photo.id);
+  }, 0) + 1;
+}
 let previewRun = 0;
 
 const cameraWrap = document.getElementById("camera-wrap");
@@ -47,7 +92,6 @@ const saveBtn = document.getElementById("save");
 const generateQrBtn = document.getElementById("generate-qr");
 const qrEmpty = document.getElementById("qr-empty");
 const qrEl = document.getElementById("qr");
-const qrCodeText = document.getElementById("qr-code-text");
 const shareLink = document.getElementById("share-link");
 const codeInput = document.getElementById("code-input");
 const loadCodeBtn = document.getElementById("load-code");
@@ -56,6 +100,7 @@ const viewer = document.getElementById("viewer");
 const viewerImage = document.getElementById("viewer-image");
 
 function init() {
+  load_state();
   render_filter_chips();
   render_template_chips();
   bind_events();
@@ -64,6 +109,10 @@ function init() {
   render_editor();
   render_edited_list();
   render_preview();
+
+  if (state.savedCode) {
+    show_qr(state.savedCode, "/s/" + state.savedCode);
+  }
 
   if (typeof Webcam === "undefined") {
     cameraEl.innerHTML = "<p class='mpb-empty'>Camera library did not load.</p>";
@@ -152,6 +201,7 @@ function start_edit(id) {
   state.selectedId = id;
   state.editFilter = photo.filter;
   render_editor();
+  save_state();
 }
 
 function reset_editor_selection() {
@@ -197,6 +247,7 @@ function remove_edited(id) {
   render_edited_list();
   render_preview();
   update_action_buttons();
+  save_state();
 }
 
 function render_edited_list() {
@@ -234,6 +285,7 @@ function refresh_views() {
   render_editor();
   render_edited_list();
   render_preview();
+  save_state();
 }
 
 function render_template_chips() {
@@ -259,6 +311,7 @@ function select_template(id) {
   render_template_chips();
   update_template_display();
   render_preview();
+  save_state();
 }
 
 function update_template_display() {
@@ -288,8 +341,7 @@ function capture_photo() {
       trashed: false,
     });
     nextPhotoId += 1;
-    render_photos();
-    render_preview();
+    refresh_views();
   });
 }
 
@@ -610,13 +662,11 @@ function show_qr(code, shareUrl) {
   qrEl.innerHTML = "";
   qrEmpty.hidden = true;
 
-  const codeText = "MPB-" + code;
   new QRCode(qrEl, {
-    text: codeText,
+    text: "MPB-" + code,
     width: 220,
     height: 220,
   });
-  qrCodeText.textContent = codeText;
 
   shareLink.innerHTML = "";
   const link = document.createElement("a");
@@ -626,6 +676,7 @@ function show_qr(code, shareUrl) {
   shareLink.appendChild(link);
 
   downloadQrBtn.hidden = false;
+  save_state();
 }
 
 async function download_final_image() {
