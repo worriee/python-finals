@@ -1,6 +1,5 @@
 "use strict";
 
-const MAX_PHOTOS = 4;
 const FILTERS = ["none", "grayscale", "sepia", "warm", "cool", "vivid"];
 const SIZES = [
   { id: "original", label: "Original 640 x 480", width: 640, height: 480, orientation: "landscape" },
@@ -546,10 +545,6 @@ function capture_photo() {
   if (typeof Webcam === "undefined") {
     return;
   }
-  if (state.photos.length >= MAX_PHOTOS) {
-    alert("You can take up to " + MAX_PHOTOS + " photos.");
-    return;
-  }
 
   Webcam.snap(async function (dataUrl) {
     const finalUrl = state.mirror ? await mirror_image(dataUrl) : dataUrl;
@@ -567,7 +562,7 @@ function capture_photo() {
 function render_photos() {
   photoList.innerHTML = "";
   photoEmpty.hidden = state.photos.length > 0;
-  photoCount.textContent = state.photos.length + " / " + MAX_PHOTOS;
+  photoCount.textContent = state.photos.length + (state.photos.length === 1 ? " photo" : " photos");
 
   for (const photo of state.photos) {
     const item = document.createElement("li");
@@ -886,7 +881,9 @@ function show_qr(code, shareUrl) {
     text: "MPB-" + code,
     width: 220,
     height: 220,
+    title: "",
   });
+  qrEl.title = "";
 
   shareLink.innerHTML = "";
   shareLink.hidden = true;
